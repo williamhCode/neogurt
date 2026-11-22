@@ -135,7 +135,7 @@ int main(int argc, char** argv) {
         // Keep the request set until Lua decides so repeated quit events coalesce.
         if (isQuitRequested) {
           if (!quitResponse.valid()) {
-            quitResponse = nvim->RequestQuit();
+            quitResponse = nvim->ExecLua("return require('utils').request_quit()", {});
             quitSession = session;
             if (!quitResponse.valid()) isQuitRequested = false;
 
