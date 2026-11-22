@@ -138,7 +138,8 @@ int main(int argc, char** argv) {
             quitResponse = nvim->RequestQuit();
             quitSession = session;
             if (!quitResponse.valid()) isQuitRequested = false;
-          } else if (quitResponse.wait_for(milliseconds(0)) == std::future_status::ready) {
+
+          } else if (quitResponse.wait_for(0ms) == std::future_status::ready) {
             try {
               if (quitResponse.get().get().as<bool>()) {
                 if (sdl::PushAppExit()) break;
@@ -148,6 +149,7 @@ int main(int argc, char** argv) {
               LOG_ERR("Neogurt quit callback failed: {}", e.what());
             }
             isQuitRequested = false;
+
           } else if (auto pendingSession = quitSession.lock();
                      !pendingSession || !pendingSession->nvim.IsConnected()) {
             quitResponse = {};
@@ -396,7 +398,6 @@ int main(int argc, char** argv) {
 
     // resize handling
     ResizeEvents currResizeEvents{};
-    const SDL_WindowID windowId = SDL_GetWindowID(window.Get());
 
     sdl::SetEventFilter([&](SDL_Event& event) {
       switch (event.type) {
@@ -422,8 +423,6 @@ int main(int argc, char** argv) {
           break;
 
         case SDL_EVENT_WINDOW_CLOSE_REQUESTED: {
-          if (event.window.windowID != windowId) break;
-
           const bool* state = SDL_GetKeyboardState(nullptr);
           SDL_Keymod mods = SDL_GetModState();
 
@@ -456,23 +455,18 @@ int main(int argc, char** argv) {
 
       switch (event.type) {
         case SDL_EVENT_QUIT:
-          isQuitRequested = true;
-          break;
-
         case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
-          if (event.window.windowID == windowId) isQuitRequested = true;
+          isQuitRequested = true;
           break;
 
         // keyboard handling ----------------------
         case SDL_EVENT_KEY_DOWN:
         case SDL_EVENT_KEY_UP: {
-#if defined(SDL_PLATFORM_MACOS)
           const auto mods = event.key.mod;
           const auto otherMods = SDL_KMOD_SHIFT | SDL_KMOD_CTRL | SDL_KMOD_ALT;
           if (event.key.key == SDLK_Q && (mods & SDL_KMOD_GUI) && !(mods & otherMods)) {
             break; // AppKit delivers Quit separately.
           }
-#endif
           // we dont want ime moving around, so disable keyboard
           if (currSession && !currSession->ime.active.load()) {
             currSession->input.HandleKeyboard(event.key);
