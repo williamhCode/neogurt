@@ -244,8 +244,14 @@ if(CMAKE_BUILD_TYPE MATCHES RelWithDebInfo)
     )
 
     set(APP "\${CMAKE_INSTALL_PREFIX}/Neogurt.app")
+    execute_process(
+      COMMAND brew --prefix
+      OUTPUT_VARIABLE HOMEBREW_PREFIX
+      OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
     # dynamic lib paths for fixup_bundle (for those not in rpath)
     set(DIRS
+      "${HOMEBREW_PREFIX}/lib"  # @rpath deps of brew libs (e.g. libbrotlicommon)
       "${CMAKE_BINARY_DIR}/_deps/dawn-src/lib"  # libwebgpu_dawn.dylib
       "${CMAKE_BINARY_DIR}/_deps/slang-src/lib"  # libslang.dylib
       "$ENV{LLVM_PATH}/lib/c++"
