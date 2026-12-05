@@ -26,6 +26,9 @@ jobs:
 
     runs-on: ${{ matrix.os }}
 
+    env:
+      LLVM_FORMULA: llvm@21
+
     steps:
     - uses: actions/checkout@v4
       with:
@@ -38,7 +41,7 @@ jobs:
 
     - name: Install dependencies on macOS
       run: |
-        brew install llvm@21
+        brew install $LLVM_FORMULA
         brew install boost
         brew install ninja
 
@@ -47,8 +50,9 @@ jobs:
         cmake -B build/release
         -DCMAKE_BUILD_TYPE=RelWithDebInfo
         -GNinja
-        -DCMAKE_C_COMPILER="$(brew --prefix llvm@21)/bin/clang"
-        -DCMAKE_CXX_COMPILER="$(brew --prefix llvm@21)/bin/clang++"
+        -DCMAKE_C_COMPILER="$(brew --prefix $LLVM_FORMULA)/bin/clang"
+        -DCMAKE_CXX_COMPILER="$(brew --prefix $LLVM_FORMULA)/bin/clang++"
+        -DLLVM_FORMULA="$LLVM_FORMULA"
         -DCMAKE_OSX_SYSROOT="$(xcrun --show-sdk-path)"
         -DSDL_SHARED=OFF
         -DSDL_STATIC=ON
