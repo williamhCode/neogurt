@@ -233,7 +233,7 @@ int main(int argc, char** argv) {
         }
 
         // timing (run before nvim ui-events to minimize latency) --------
-        bool hasTexture = renderer.GetNextTexture(); // blocks until next frame if vsync is on
+        bool hasTexture = !idle && renderer.GetNextTexture(); // blocks until next frame if vsync is on
 
         // SDL_DisplayID displayID = SDL_GetDisplayForWindow(window.Get());
         // const SDL_DisplayMode* currentMode = SDL_GetCurrentDisplayMode(displayID);
