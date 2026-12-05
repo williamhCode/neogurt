@@ -100,9 +100,6 @@ Client::Call(std::string_view func_name, auto... args) {
     .method = func_name,
     .params = std::tuple(args...),
   };
-  msgpack::sbuffer buffer;
-  msgpack::pack(buffer, msg);
-  Write(std::move(buffer));
 
   std::promise<msgpack::object_handle> promise;
   auto future = promise.get_future();
@@ -110,6 +107,10 @@ Client::Call(std::string_view func_name, auto... args) {
     std::scoped_lock lock(responsesMutex);
     responses[msg.msgid] = std::move(promise);
   }
+
+  msgpack::sbuffer buffer;
+  msgpack::pack(buffer, msg);
+  Write(std::move(buffer));
 
   return future;
 }

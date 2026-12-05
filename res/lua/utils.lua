@@ -178,4 +178,24 @@ M.convert_positional_keys = function(opts)
   return converted_opts
 end
 
+--- Runs vim.g.neogurt_on_quit and decides whether Neogurt may exit.
+--- Called by Neogurt when it receives a quit request.
+--- Callback errors and invalid return values keep the app open.
+--- @return boolean: true to exit, false to keep the app open
+M.request_quit = function()
+  local callback = vim.g.neogurt_on_quit
+  if callback == nil then return true end
+
+  local ok, decision = pcall(callback)
+  if not ok then
+    vim.notify("Neogurt quit callback failed: " .. tostring(decision), vim.log.levels.ERROR)
+    return false
+  end
+  if decision ~= nil and type(decision) ~= "boolean" then
+    vim.notify("neogurt_on_quit must return true, false, or nil", vim.log.levels.ERROR)
+    return false
+  end
+  return decision == true
+end
+
 return M
