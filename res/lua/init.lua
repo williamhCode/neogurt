@@ -5,6 +5,8 @@ vim.g.neogurt_on_quit = function() return true end
 local autocmd = vim.api.nvim_create_autocmd
 autocmd("VimEnter", {
   callback = function()
+    -- send font before plugins draw, so no weird ui sizes
+    vim.rpcrequest(1, "ui_options", vim.o.guifont, vim.o.linespace)
     vim.rpcnotify(1, "vim_enter")
   end
 })
