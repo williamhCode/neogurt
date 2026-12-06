@@ -6,6 +6,7 @@
 #include "nvim/msgpack_rpc/client.hpp"
 #include "utils/async.hpp"
 #include "utils/logger.hpp"
+#include <chrono>
 #include <memory>
 #include <string>
 #include <tuple>
@@ -50,6 +51,8 @@ void EventManager::ProcessSessionEvents(SessionHandle& session) {
 
           if (session == sessionManager.CurrSession()) {
             sessionManager.UpdateUiOptions(session);
+            using namespace std::chrono_literals;
+            nvim.ExecLua("return 0", {}).wait_for(1s);
           }
           request.SetResult(nil_t());
 
