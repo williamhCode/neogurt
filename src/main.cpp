@@ -87,11 +87,11 @@ int main(int argc, char** argv) {
     // main loop -----------------------------------
     std::atomic_bool exitWindow = false;
     std::atomic_bool isQuitRequested = false;
-    struct ResizeEvents {
-      std::optional<SDL_Event> windowResized;
-      SDL_Event windowPixelSizeChanged;
+    struct ResizeState {
+      glm::uvec2 size;
+      glm::uvec2 fbSize;
     };
-    Sync<std::queue<ResizeEvents>> resizeEvents;
+    Sync<std::optional<ResizeState>> pendingResize;
     Sync<std::queue<SDL_Event>> sdlEvents;
 
     int frameCount = 0;
@@ -154,28 +154,20 @@ int main(int argc, char** argv) {
         }
 
         // resize handling -------------------------------------------
-        while (!resizeEvents.lock()->empty()) {
-          if (resizeEvents.lock()->size() == 1) { // only process last event
-            const auto& resizeEvent = resizeEvents.lock()->front();
+        if (auto resize = std::exchange(*pendingResize.lock(), std::nullopt);
+            resize && (resize->size != window.size || resize->fbSize != window.fbSize)) {
+          window.size = resize->size;
+          window.fbSize = resize->fbSize;
+          window.dpiScale = (float)window.fbSize.x / window.size.x;
 
-            if (const auto& event = resizeEvent.windowResized) {
-              window.size = {event->window.data1, event->window.data2};
-            }
+          window.titlebarHeight =
+            (!window.fullscreen && globalOpts.titlebar == "transparent")
+              ? window.realTitlebarHeight
+              : 0;
+          InputHandler::titlebarHeight = window.titlebarHeight;
 
-            const auto& event = resizeEvent.windowPixelSizeChanged;
-            window.fbSize = {event.window.data1, event.window.data2};
-            window.dpiScale = (float)window.fbSize.x / window.size.x;
-
-            window.titlebarHeight =
-              (!window.fullscreen && globalOpts.titlebar == "transparent")
-                ? window.realTitlebarHeight
-                : 0;
-            InputHandler::titlebarHeight = window.titlebarHeight;
-
-            sessionManager.UpdateSessionSizes(session);
-            ctx.Resize(sizes.fbSize, globalOpts.vsync);
-          }
-          resizeEvents.lock()->pop();
+          sessionManager.UpdateSessionSizes(session);
+          ctx.Resize(sizes.fbSize, globalOpts.vsync);
         }
 
         // sdl events -----------------------------------------
@@ -230,10 +222,6 @@ int main(int argc, char** argv) {
 
         // timing (run before nvim ui-events to minimize latency) --------
         bool hasTexture = !idle && renderer.GetNextTexture(); // blocks until next frame if vsync is on
-
-        // SDL_DisplayID displayID = SDL_GetDisplayForWindow(window.Get());
-        // const SDL_DisplayMode* currentMode = SDL_GetCurrentDisplayMode(displayID);
-        // float displayFps = currentMode->refresh_rate == 0 ? 60 : currentMode->refresh_rate;
 
         float targetFps = globalOpts.vsync ? 0 : globalOpts.fps;
         if (idle) {
@@ -392,18 +380,17 @@ int main(int argc, char** argv) {
     // event loop --------------------------------
     SDL_StartTextInput(window.Get());
 
-    // resize handling
-    ResizeEvents currResizeEvents{};
-
     sdl::SetEventFilter([&](SDL_Event& event) {
       switch (event.type) {
+        // sdl may send either event alone, so don't pair them up.
+        // read both sizes fresh on either one.
         case SDL_EVENT_WINDOW_RESIZED:
-          currResizeEvents.windowResized = event;
-          break;
         case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED: {
-          currResizeEvents.windowPixelSizeChanged = event;
-          resizeEvents.lock()->push(currResizeEvents);
-          currResizeEvents = {};
+          int w, h, pixelW, pixelH;
+          if (SDL_GetWindowSize(window.Get(), &w, &h) &&
+              SDL_GetWindowSizeInPixels(window.Get(), &pixelW, &pixelH)) {
+            *pendingResize.lock() = ResizeState{{w, h}, {pixelW, pixelH}};
+          }
           break;
         }
 

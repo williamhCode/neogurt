@@ -507,11 +507,12 @@ void SessionManager::UpdateUiOptions(SessionHandle& session) {
 void SessionManager::UpdateSessionSizes(SessionHandle& session) {
   auto oldUiFbSize = sizes.uiFbSize;
 
+  // call before UpdateSizes, since it depends on fontFamily
+  session->editorState.fontFamily.TryChangeDpiScale(window.dpiScale);
   sizes.UpdateSizes(window, session->editorState.fontFamily.GetCharSize(), globalOpts);
 
   session->editorState.winManager.sizes = sizes;
   session->editorState.cursor.TryResize(sizes.charSize, sizes.dpiScale);
-  session->editorState.fontFamily.TryChangeDpiScale(sizes.dpiScale);
 
   if (oldUiFbSize == sizes.uiFbSize) {
     renderer.camera.Resize(sizes.size);
