@@ -1,14 +1,11 @@
 #include "./manager.hpp"
 #include "./neogurt_cmd.hpp"
 #include "./ui_parse.hpp"
-#include "session/manager.hpp"
 #include "session/state.hpp"
 #include "nvim/msgpack_rpc/client.hpp"
 #include "utils/async.hpp"
 #include "utils/logger.hpp"
 #include <memory>
-#include <string>
-#include <tuple>
 #include <thread>
 #include <vector>
 
@@ -40,18 +37,6 @@ void EventManager::ProcessSessionEvents(SessionHandle& session) {
 
         if (request.method == "neogurt_cmd") {
           ProcessNeogurtCmd(request, session, sessionManager);
-
-        } else if (request.method == "ui_options") {
-          auto [guifont, linespace] = request.params.as<std::tuple<std::string, int>>();
-
-          auto& uiOptions = session->editorState.uiOptions;
-          uiOptions.guifont = guifont;
-          uiOptions.linespace = linespace;
-
-          if (session == sessionManager.CurrSession()) {
-            sessionManager.UpdateUiOptions(session);
-          }
-          request.SetResult(nil_t());
 
         } else {
           LOG_ERR("Unknown method: {}", request.method);
