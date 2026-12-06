@@ -54,7 +54,10 @@ std::string GetFontPathFromName(const FontDescriptorWithName& desc) {
     fontsRegistered = true;
   }
 
-  NSString* ctName = @(desc.name.c_str());
+  // nvim sends 'monospace' by default in list of fonts
+  const std::string& name = desc.name == "monospace" ? "SF Mono" : desc.name;
+
+  NSString* ctName = @(name.c_str());
   CTFontDescriptorRef ctDescriptor =
     CTFontDescriptorCreateWithNameAndSize((CFStringRef)ctName, 0);
   CFURLRef fontUrl =

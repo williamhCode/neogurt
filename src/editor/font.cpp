@@ -17,7 +17,7 @@ static auto SplitStr(std::string_view str, std::string_view delim) {
 
 std::expected<FontFamily, std::runtime_error>
 FontFamily::Default(int linespace, float dpiScale) {
-  return FromGuifont("SF Mono:h15", linespace, dpiScale);
+  return FromGuifont("SF Mono", linespace, dpiScale);
 }
 
 std::expected<FontFamily, std::runtime_error>
@@ -30,7 +30,7 @@ FontFamily::FromGuifont(std::string guifont, int linespace, float dpiScale) {
 
   // split string by colon, first string is required, options args can be any length
   std::string_view fontsStr;
-  float height = 12;
+  float height = 13;
   float width = 0;
   bool bold = false;
   bool italic = false;
