@@ -125,10 +125,7 @@ int main(int argc, char** argv) {
             editorState = &session->editorState;
           }
         } else {
-          if (!sdl::PushAppExit()) {
-            LOG_ERR("Could not post app exit: {}", SDL_GetError());
-            exitWindow = true;
-          }
+          sdl::PushAppExit();
           break;
         }
 
@@ -137,13 +134,12 @@ int main(int argc, char** argv) {
           if (!quitResponse.valid()) {
             quitResponse = nvim->ExecLua("return require('utils').request_quit()", {});
             quitSession = session;
-            if (!quitResponse.valid()) isQuitRequested = false;
 
           } else if (quitResponse.wait_for(0ms) == std::future_status::ready) {
             try {
               if (quitResponse.get().get().as<bool>()) {
-                if (sdl::PushAppExit()) break;
-                LOG_ERR("Could not post app exit: {}", SDL_GetError());
+                sdl::PushAppExit();
+                break;
               }
             } catch (const std::exception& e) {
               LOG_ERR("Neogurt quit callback failed: {}", e.what());
