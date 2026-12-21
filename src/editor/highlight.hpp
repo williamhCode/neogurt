@@ -24,6 +24,7 @@ struct Highlight {
   bool reverse;
   bool italic;
   bool bold;
+  bool dim;
   bool strikethrough;
   std::optional<UnderlineType> underline;
   float bgAlpha = 1; // 0 - 1

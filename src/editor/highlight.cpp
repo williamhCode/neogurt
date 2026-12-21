@@ -26,6 +26,8 @@ Highlight Highlight::FromDesc(const event::HlAttrMap& hlDesc) {
       hl.italic = value.as_bool();
     } else if (key == "bold") {
       hl.bold = value.as_bool();
+    } else if (key == "dim") {
+      hl.dim = value.as_bool();
     } else if (key == "strikethrough") {
       hl.strikethrough = value.as_bool();
     } else if (key == "underline") {
