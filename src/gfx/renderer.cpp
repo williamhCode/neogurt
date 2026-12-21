@@ -240,6 +240,7 @@ textureReset:
     glm::vec4 foreground{};
     QuadRenderData<TextQuadVertex, true>* quadData;
     if (glyphInfo.isEmoji) {
+      foreground.a = hl.dim ? dimOpacity : 1.0f;
       quadData = &emojiData;
     } else {
       foreground = hlManager.GetForeground(hl);
