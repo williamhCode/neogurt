@@ -26,6 +26,8 @@ Highlight Highlight::FromDesc(const event::HlAttrMap& hlDesc) {
       hl.italic = value.as_bool();
     } else if (key == "bold") {
       hl.bold = value.as_bool();
+    } else if (key == "dim") {
+      hl.dim = value.as_bool();
     } else if (key == "strikethrough") {
       hl.strikethrough = value.as_bool();
     } else if (key == "underline") {
@@ -93,10 +95,11 @@ glm::vec4 HlManager::GetDefaultBackground() {
 }
 
 glm::vec4 HlManager::GetForeground(const Highlight& hl) {
-  if (hl.reverse) {
-    return hl.background.value_or(hlTable.at(0).background.value());
-  }
-  return hl.foreground.value_or(hlTable.at(0).foreground.value());
+  auto foreground = hl.reverse
+    ? hl.background.value_or(hlTable.at(0).background.value())
+    : hl.foreground.value_or(hlTable.at(0).foreground.value());
+  if (hl.dim) foreground.a *= dimOpacity;
+  return foreground;
 }
 
 glm::vec4 HlManager::GetBackground(const Highlight& hl) {
@@ -108,5 +111,8 @@ glm::vec4 HlManager::GetBackground(const Highlight& hl) {
 
 glm::vec4 HlManager::GetSpecial(const Highlight& hl) {
   // use foreground if no special
-  return hl.special.value_or(GetForeground(hl));
+  if (!hl.special) return GetForeground(hl);
+  auto special = *hl.special;
+  if (hl.dim) special.a *= dimOpacity;
+  return special;
 }

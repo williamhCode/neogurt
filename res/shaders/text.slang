@@ -35,7 +35,7 @@ float4 fs_main(VertexOut in) {
 #ifdef SURFACE
   return color;
 #else
-  return ToLinear(color);
+  return ToLinear(float4(color.rgb, color.a * in.foreground.a));
 #endif
 #else
   let alpha = texture.Sample(in.uv).r;

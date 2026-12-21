@@ -17,6 +17,8 @@ enum class UnderlineType : uint32_t {
   Underdashed,
 };
 
+inline constexpr float dimOpacity = 0.4f;
+
 struct Highlight {
   std::optional<glm::vec4> foreground;
   std::optional<glm::vec4> background;
@@ -24,6 +26,7 @@ struct Highlight {
   bool reverse;
   bool italic;
   bool bold;
+  bool dim;
   bool strikethrough;
   std::optional<UnderlineType> underline;
   float bgAlpha = 1; // 0 - 1
